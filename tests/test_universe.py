@@ -43,7 +43,8 @@ def test_build_rejects_bad_tickers(nasdaq_tables, rows, match):
         uni.build_snapshot(const.NASDAQ100, nasdaq_tables(rows), "2026-08-02")
 
 
-def test_load_unpinned_universe_names_the_build_command():
+def test_load_unpinned_universe_names_the_build_command(monkeypatch):
+    monkeypatch.setattr(uni, "UNIVERSE_SNAPSHOTS", {const.NASDAQ100: None, const.SP500: None})
     with pytest.raises(ValueError, match="build_universe_snapshot.py --universe NASDAQ100"):
         uni.load_snapshot(const.NASDAQ100)
 
