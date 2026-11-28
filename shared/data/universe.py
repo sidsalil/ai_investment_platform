@@ -20,8 +20,8 @@ SNAPSHOT_DIR = Path(__file__).parent / "universes"
 # Pinned snapshot filenames. None = not built yet: run the script, commit the file, and
 # paste its filename here. Pinning (not "latest file in the folder") keeps runs reproducible.
 UNIVERSE_SNAPSHOTS: dict[str, str | None] = {
-    const.NASDAQ100: None,
-    const.SP500: None,
+    const.NASDAQ100: 'NASDAQ100_2026-11-28.json',
+    const.SP500: 'SP500_2026-11-28.json',
 }
 
 # Source column for each output field. Each index has its own sector taxonomy, so sector
