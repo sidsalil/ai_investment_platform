@@ -18,9 +18,22 @@ Under active development. See CONTEXT.md for current state.
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env  # then add your API key
+pip install -e ".[dev]"   # pins in pyproject.toml
+pip check
+cp .env.example .env      # then add your API key
+pytest                    # no test touches the network
 ```
+
+### Data layer (Project 1, P1-Build-1)
+
+```bash
+python -m shared.data.mcp_server                                  # yfinance MCP server over stdio
+python scripts/build_universe_snapshot.py --universe NASDAQ100    # one-time universe snapshot
+```
+
+The universe snapshot is a committed build-time artifact. After building one, commit the file under `shared/data/universes/` and pin its filename in `UNIVERSE_SNAPSHOTS` (`shared/data/universe.py`).
+
+On WSL2, the Wikipedia scrape needs mirrored networking (`networkingMode=mirrored` in `C:\Users\<user>\.wslconfig`, then `wsl --shutdown`). This is a machine-local setting outside the repo.
 
 ## Tech Stack
 

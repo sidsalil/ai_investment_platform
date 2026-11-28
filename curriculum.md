@@ -2,7 +2,20 @@
 
 > Living curriculum for the (now 2-project) journey to AI Product Manager /
 > Financial Services PM / Forward Deployed Engineer conversations.
-> Last updated: 2026-08-02 (P1-Build-1 **design locked and taught** — Data
+> Last updated: 2026-11-28 (**code-ownership model changed** — Claude Code is
+> the developer from here on; Salil works as product manager / forward
+> deployed product manager: specs and acceptance criteria, review of every
+> diff, tests, merge decision. Comprehension gate before merge unchanged. See
+> CONTEXT.md → Career Pivot Decisions, 2026-11-28, and the Phase 3 working-model
+> note below.)
+> Previously, 2026-11-27 (P1-Build-1 **implemented, reviewed, and fixed** —
+> hand-written first pass reviewed against the notes §12 decision table;
+> review fixes AI-generated on explicit request; 55 tests pass; mypy strict and
+> ruff clean; uncommitted pending review. **Checkbox stays unticked** until the
+> universe snapshot is built and pinned, the stopwatch is run, and
+> `pipeline/panel.py` (build step 8b) exists. Save point:
+> `checkpoints/P1-Build-1.md`.)
+> Previously, 2026-08-02 (P1-Build-1 **design locked and taught** — Data
 > ingestion module / yfinance MCP server. 20 decisions locked; three stale
 > third-party-library facts corrected against current sources; two locked
 > Phase 2 interfaces amended (`get_price_history` becomes a batch tool taking
@@ -80,7 +93,11 @@
 > AI/agentic concept track, backtesting rigor, and evals/model-evals — none
 > of which existed as explicit lessons in the original plan.
 >
-> **Target roles (as of 2026-07-11):** AI Product Manager, Product Manager —
+> **Target roles (updated 2026-11-28):** AI Product Manager, Product Manager —
+> Financial Services, Forward Deployed Product Manager. Forward Deployed
+> Engineer dropped as a target: with Claude Code as the developer, the
+> portfolio no longer supports an engineering-authorship claim.
+> **Target roles (as of 2026-07-11, superseded):** AI Product Manager, Product Manager —
 > Financial Services, Forward Deployed Engineer. Standing caveat on FDE: this
 > portfolio strengthens FDE *conversations* (systems design, agent debugging,
 > model evals) but does not substitute for professional software engineering
@@ -334,7 +351,7 @@
 ## Phase 2: Architecture & Design (~7.5-12 hours) — COMPLETE (5/5)
 
 ### [x] P1-Arch-0: Tooling setup — Claude Code configuration and initial test — **completed 2026-07-20 — Phase 2 begun**
-- **Why this lesson exists:** Per the 2026-07-20 code-ownership policy revision (see CONTEXT.md → Career Pivot Decisions), the default remains hand-coding — Claude Code's default role is to diff my code, flag issues, and suggest refactors. Full generation is available as an opt-in exception when I explicitly ask for it, gated on comprehension rather than authorship either way. This lesson configures the tool with those defaults and guardrails in place, before any real use happens in Phase 2/3.
+- **Why this lesson exists:** Per the 2026-07-20 code-ownership policy revision (see CONTEXT.md → Career Pivot Decisions), the default remains hand-coding — Claude Code's default role is to diff my code, flag issues, and suggest refactors. Full generation is available as an opt-in exception when I explicitly ask for it, gated on comprehension rather than authorship either way. This lesson configures the tool with those defaults and guardrails in place, before any real use happens in Phase 2/3. **[Superseded 2026-11-28: Claude Code is now the developer by default — see the Phase 3 working-model note. The CLI-only and approve-every-write configuration still applies; the `CLAUDE.md` code-ownership section needs updating by hand.]**
 - **Note:** Install and authentication were already complete as of 2026-05-25 (see Environment Setup Checklist — `claude-code: 2.1.150` via npm, authenticated on Claude Pro). Not re-covered here.
 - **Configuration decisions to make and record:**
   - Confirm CLI only — do **not** install the VS Code extension (per earlier discussion, its one-click diff-accept UX works against the comprehension-gate policy; the CLI in an integrated terminal pane is deliberately higher-friction)
@@ -378,6 +395,20 @@
 
 ## Phase 3: Build Sprints (~49-68 hours)
 
+> **Working model (from 2026-11-28).** In every sprint below, "What you build" means what Salil specifies and accepts. Claude Code writes the code and tests. Each sprint runs in this order:
+>
+> | Step | Owner | Output |
+> |---|---|---|
+> | 1. Spec | Salil | Inputs, outputs, invariants, the decision-log rows the sprint must satisfy, and the test that proves each one |
+> | 2. Implement | Claude Code | Code and tests, left uncommitted on the current branch |
+> | 3. Review | Salil | Findings against the decision log, not against how the code reads |
+> | 4. Test | Salil | Run the suite, read the tests, add the cases the spec named that are missing |
+> | 5. Merge | Salil | Only once every non-trivial decision in the diff can be explained without prompting |
+>
+> **Manual-first stays, as an acceptance criterion:** for each finance/stats computation, Claude Code implements both the manual version and the library built-in, plus a test that the two match. Salil reads the manual version to understand the mechanics.
+>
+> **Why the review is against the decision log:** the 2026-11-27 Build-1 review found that most defects were places where the code returned a plausible value where the design required an exception. A read-through does not catch those. A test written from the spec does.
+
 ### [x] P1-Build-0: Python Foundations for the Build Phase — **completed 2026-07-30 — prerequisite, gates P1-Build-1**
 - **Why this lesson exists:** Phase 1's 32 concept lessons covered finance, agentic AI, backtesting rigor, and evals — but **no Python language engineering**. Phase 2 then locked a full function-signature skeleton using seven Python constructs never taught. Originally scoped as "Async I/O fundamentals"; broadened after an audit of the P1-Arch-4 skeleton against all thirteen build sprints surfaced six further untaught prerequisites.
 - **Naming note:** briefly mis-proposed as `P1-L33`. Wrong twice over — `P1-L` denotes the **Finance track specifically** (P1-L1…P1-L10, closed), and "32" is a sum across four separately-prefixed tracks (10+17+3+2), not a flat sequence. Renumbered to `P1-Build-0`, following the `P1-Arch-0` precedent for a 0-numbered in-phase prerequisite.
@@ -389,7 +420,16 @@
 - **Package decision (resolved 2026-07-31):** standalone `fastmcp` (PrefectHQ, `pip install fastmcp`) over the official SDK's bundled `mcp.server.fastmcp` / newer `MCPServer`. Driver: `fastmcp` pins the legacy pre-2026-07-28 MCP protocol line, which is what current clients actually speak; the official SDK's newer line is ahead of client-side support. See CONTEXT.md decision log for full rationale.
 - **Estimated time:** 5-7 hours
 
-### [ ] P1-Build-1: Data ingestion module (MCP server) — **design locked and taught 2026-08-02; implementation NOT yet written**
+### [ ] P1-Build-1: Data ingestion module (MCP server) — **design locked 2026-08-02; implemented + reviewed + fixed 2026-11-27; three closing tasks remain**
+- **Implementation status (2026-11-27) — save point `checkpoints/P1-Build-1.md`:**
+  - **Built:** FastMCP server with the three tools (`shared/data/mcp_server.py`), price cache (`shared/data/cache.py`), snapshot build/load (`shared/data/universe.py`), the single normalization site (`shared/data/symbols.py`), the human-run snapshot script (`scripts/build_universe_snapshot.py`), research-window constants (`modules/p1_factor_research/config.py`), `pyproject.toml`, and 55 tests in `tests/` (one file per module plus `conftest.py`).
+  - **Verified:** `pytest` 55/55; `mypy shared/data` strict, clean; `ruff check` clean; a stdio subprocess client lists all three tools (build step 9).
+  - **Build-order steps done:** 1, 2, 5b, 6, 7, 8, 9, 10. Step 3 is partly done (column behaviour verified from the yfinance source and guarded in code, not yet printed from a live download).
+  - **Still open (gates the checkbox):**
+    - Step 4, the T1/T2/T3 stopwatch.
+    - Step 5, run the snapshot script, commit the file, and pin it in `UNIVERSE_SNAPSHOTS`. Until then the universe tools raise a `ToolError` carrying the build command, by design.
+    - Step 8b, `pipeline/panel.py`.
+  - **Interface notes:** `get_sector_classification` now takes a `universe` argument. `end` is exclusive throughout the data layer.
 - **Status is deliberately honest:** the 2026-08-02 session delivered the full design lesson, resolved every open decision gating this sprint, and defined a 10-step build order. It produced no code. The checkbox stays unticked until the server runs and the seven specified tests pass. Notes: `P1_Build1_Data_Ingestion_MCP_Server.md`.
 - **PREREQUISITE:** P1-Build-0 must be complete. Build-1 requires async I/O, decorators (`@mcp.tool`), exceptions, context managers/`pathlib`/`json`, package imports, and pytest — none of which Phase 1 covered.
 - **What you build:** An MCP server wrapping yfinance that downloads, caches, and serves clean OHLCV data for a list of tickers — replaces a bespoke wrapper with a proper MCP tool interface
@@ -546,8 +586,10 @@
 - Repo pushed to GitHub, ready for portfolio link
 - You can explain the project — including the agent architecture and eval methodology — to a hiring manager in 5 minutes with no notes
 
-**Resume bullet earned:**
-> Built an agentic AI Factor Research system (planning-loop orchestrator + subagent delegation via MCP) that converts natural-language investment hypotheses into Python-based factor tests with IC analysis, walk-forward validation, decile returns, transaction-cost sensitivity, model-comparison evals, and automated research memos with methodology risk caveats.
+**Resume bullet earned (revised 2026-11-28 for the Claude Code-as-developer model):**
+> Designed and shipped an agentic AI Factor Research system (planning-loop orchestrator, subagent delegation, MCP data layer) that converts natural-language investment hypotheses into factor tests with IC analysis, walk-forward validation, transaction-cost sensitivity, model-comparison evals, and research memos with methodology risk caveats. Wrote the specifications and acceptance criteria; directed Claude Code as the implementing developer; reviewed every change against a 50+ item design decision log and owned testing and release.
+
+*Previous wording (implied hand-built code, no longer accurate):* "Built an agentic AI Factor Research system (planning-loop orchestrator + subagent delegation via MCP) that converts natural-language investment hypotheses into Python-based factor tests with IC analysis, walk-forward validation, decile returns, transaction-cost sensitivity, model-comparison evals, and automated research memos with methodology risk caveats."
 
 ---
 
@@ -633,7 +675,7 @@
 ### [ ] P2-Polish-3: Demo video
 ### [ ] P2-Polish-4: Robustness memo
 
-**Resume bullet earned:**
+**Resume bullet earned (revise at P2 time to the same "specified, directed Claude Code, reviewed, tested" framing as P1):**
 > Built an AI Backtesting Copilot (event-driven simulation engine, Claude Agent SDK planning loop) that transforms natural-language trading strategy descriptions into executable Python backtests with transaction costs, slippage, turnover analysis, exposure controls, benchmark comparison, and an automated strategy-quality reviewer subagent.
 
 ---
@@ -727,13 +769,14 @@ Applies once Project 1 (and ideally Project 2) are substantially built. Do not w
 
 ### [ ] Resume rewrite
 - Both existing tailored resumes (AI PM version, Applied AI/Solutions Engineer version) were written assuming four shipped projects. Rewrite for the real 2-project scope with the depth this scope actually earned — one deep agentic system beats four described in a sentence each, but bullet language needs to reflect that, not just get trimmed.
-- Add a third resume variant or section addressing Forward Deployed Engineer conversations specifically, leaning on systems-design writeup, agent debugging, and model-evals artifacts — without overclaiming production SWE experience.
+- **Revised 2026-11-28:** the third variant targets Forward Deployed Product Manager, not Forward Deployed Engineer. Lead with the artifacts Salil owns: specs and acceptance criteria, the design decision log, code-review findings, test plans, evals, and the systems-design writeup. State that implementation was by Claude Code under his direction. No engineering-authorship claim.
+- *Superseded:* Add a third resume variant or section addressing Forward Deployed Engineer conversations specifically, leaning on systems-design writeup, agent debugging, and model-evals artifacts — without overclaiming production SWE experience.
 
 ### [ ] Live, hosted demo
 - Not just local code or a video. A link an interviewer can click during the conversation. Covered by P1-Build-12 (deployment).
 
 ### [ ] STAR-format interview stories (3-5)
-- Pulled from the actual build as you hit them, not written retroactively. Strong candidates: debugging an agent infinite loop, a methodology mistake the validator caught, the model-comparison tradeoff decision, a walk-forward/OOS surprise.
+- Pulled from the actual build as you hit them, not written retroactively. Strong candidates: debugging an agent infinite loop, a methodology mistake the validator caught, the model-comparison tradeoff decision, a walk-forward/OOS surprise. **Added 2026-11-28:** a defect you caught while reviewing Claude Code's work against the decision log (the Build-1 review — one-ticker lists crashing, plausible values where the spec required exceptions — is the first candidate). That story is the direct evidence for an FDPM or AI PM role.
 
 ### [ ] One piece of public writing
 - LinkedIn post or short article on one hard decision from the build (subagent design, or eval methodology). Signals communication ability for PM roles specifically.
@@ -755,7 +798,7 @@ Applies once Project 1 (and ideally Project 2) are substantially built. Do not w
 
 | Project | Concepts | Architecture | Build | Polish | Shipped |
 |---------|---------|--------------|-------|--------|---------|
-| P1: Factor Research (Finance) | ☑ 10/10 | ☑ 5/5 | ☐ 0/13 (+ P1-Build-0 done; P1-Build-1 design locked, code pending) | ☐ 0/6 | ☐ |
+| P1: Factor Research (Finance) | ☑ 10/10 | ☑ 5/5 | ☐ 0/13 (+ P1-Build-0 done; P1-Build-1 implemented 2026-11-27, 3 closing tasks open) | ☐ 0/6 | ☐ |
 | P1: Factor Research (AI/Agentic) | ☑ 17/17 | — | — | — | — |
 | P1: Factor Research (Backtesting Rigor) | ☑ 3/3 — COMPLETE | — | — | — | — |
 | P1: Factor Research (Evals) | ☑ 2/2 — COMPLETE | — | — | — | — |
@@ -785,6 +828,7 @@ Update monthly:
 |-------|------------------|------------------------|------------------|-------------------|
 | 2026-05 | 2 (P1-L1, P1-L2) | 0 | 0 | 0 |
 | 2026-08 | 0 | 0 | 0 completed (P1-Build-1 design locked 2026-08-02, implementation pending) | 0 |
+| 2026-11 | 0 | 0 | 0 completed (P1-Build-1 implemented, reviewed and fixed 2026-11-27; snapshot, stopwatch and `panel.py` still open) | 0 |
 | 2026-07 | 30 (P1-L3, P1-L4, P1-L5, P1-L6, P1-L7, P1-L8, P1-L9, P1-L10, P1-LA1, P1-LA2, P1-LA3, P1-LA4, P1-LA5, P1-LA6, P1-LA7, P1-LA8, P1-LA9, P1-LA10, P1-LA11, P1-LA12, P1-LA13, P1-LA14, P1-LA15, P1-LA16, P1-LA17, P1-LB1, P1-LB2, P1-LB3, P1-LE1, P1-LE2) | 5 (P1-Arch-0, P1-Arch-1, P1-Arch-2, P1-Arch-3, P1-Arch-4 — Phase 2 now COMPLETE) | 0 | 0 |
 
 ---

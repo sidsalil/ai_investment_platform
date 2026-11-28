@@ -4,7 +4,7 @@ from datetime import datetime
 
 curr_date = datetime.now().strftime('%Y%m%d')
 
-def setup_logger(name):
+def setup_logger(name: str) -> logging.Logger:
     logger = logging.getLogger(name)
     logger.setLevel(logging.DEBUG)
 

@@ -31,6 +31,7 @@ claude_memory
 # Project-specific
 data/raw/
 data/cache/
+shared/data/cache/
 *.log
 logs/
 misc/P1_Interview_Bible_Fidelity_GenAI.pdf
